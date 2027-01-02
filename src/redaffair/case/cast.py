@@ -106,6 +106,8 @@ EXTENDED = {
     }
 }
 
+RETIRED_AFTER_CLASSIC = {"thatcher"}
+
 RETIRED_AS_KILLER = {
     "thatcher": ["classic"]
 }

@@ -19,7 +19,7 @@ from kivy.uix.widget import Widget
 from ...layout import LayoutBlock, register, LAYOUT
 from ...case import load_case, Case, Suspect, Victim, Location, InvestigationItem, CoercionRule, SpecialEvent, DialogueNode
 from ...case.location_sets import LOCATION_SETS, rooms_for, tags_for, areas_for, objects_for, SPOT_TYPES, room_display
-from ...case.cast import LEGACY, EXTENDED, draw_curses
+from ...case.cast import LEGACY, EXTENDED, draw_curses, RETIRED_AFTER_CLASSIC
 from ..verifier import verify_gates, validate_import
 
 
@@ -54,6 +54,11 @@ class _MicroSpring(DampedScrollEffect):
 
 def _scroll_view(*args, **kwargs):
     kwargs.setdefault('effect_cls', _MicroSpring)
+    kwargs.setdefault('scroll_type', ['bars', 'content'])
+    kwargs.setdefault('bar_width', 18)
+    kwargs.setdefault('bar_color', (1.0, 0.30, 0.12, 0.9))
+    kwargs.setdefault('bar_inactive_color', (0.62, 0.22, 0.12, 0.45))
+    kwargs.setdefault('bar_margin', 2)
     return ScrollView(*args, **kwargs)
 
 
@@ -112,6 +117,17 @@ POOL = {}
 POOL.update(LEGACY)
 POOL.update(EXTENDED)
 POOL_ENTRIES = sorted(((k, v) for k, v in POOL.items()), key=lambda kv: kv[1].get('name', ''))
+
+
+def _pool_entries():
+    retired = set()
+    try:
+        app = App.get_running_app()
+        if app is not None and (Path(app.user_data_dir) / 'classic_completed').exists():
+            retired = set(RETIRED_AFTER_CLASSIC)
+    except Exception:
+        pass
+    return [(k, v) for k, v in POOL_ENTRIES if k not in retired]
 
 
 def sync_cast_room(case, key, room):
@@ -326,6 +342,7 @@ class WorkshopScreen(Screen):
         page0 = 'workshop.' + key
         try:
             LAYOUT.pop(page0, None)
+            LAYOUT.pop('workshop', None)
         except Exception:
             pass
         if block is not None:
@@ -473,7 +490,7 @@ class CastEditorPanel(BoxLayout):
 
         self.mode_spinner = Spinner(text='Custom', values=['Custom', 'Established'], font_name=_font(), font_size='16sp', size_hint_y=None, height=56)
         self.mode_spinner.bind(text=self._on_mode)
-        pool_names = [v.get('name', '') for _, v in POOL_ENTRIES]
+        pool_names = [v.get('name', '') for _, v in _pool_entries()]
         self.est_spinner = Spinner(text=pool_names[0] if pool_names else '', values=pool_names, font_name=_font(), font_size='16sp', size_hint_y=None, height=56)
         self.est_spinner.bind(text=self._on_established)
         self.name_input = _StableInput(font_name=_font(), font_size='16sp', multiline=False, size_hint_y=None, height=56)
@@ -575,7 +592,7 @@ class CastEditorPanel(BoxLayout):
     def _on_established(self, spinner, text):
         if self._loading or self.mode_spinner.text != 'Established':
             return
-        for k, v in POOL_ENTRIES:
+        for k, v in _pool_entries():
             if v.get('name') == text:
                 self._preset_key = k
                 self.name_input.text = v.get('name', '')
@@ -713,7 +730,7 @@ class CastEditorPanel(BoxLayout):
                 if self._preset_key and self._preset_key in POOL:
                     pool_entry = POOL[self._preset_key]
                 else:
-                    for pk, pv in POOL_ENTRIES:
+                    for pk, pv in _pool_entries():
                         if pv.get('name') == self.est_spinner.text:
                             pool_entry = pv
                             self._preset_key = pk

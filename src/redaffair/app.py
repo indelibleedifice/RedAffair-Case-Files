@@ -730,6 +730,12 @@ class GameUI(BoxLayout):
 
     def add_output(self, text):
         clean = self.ansi_escape.sub('', text)
+        if getattr(self, 'case_id', '') == 'classic' and (
+                'Everything clicks into place.' in clean or 'You force the pieces to fit.' in clean):
+            try:
+                Path(App.get_running_app().user_data_dir, 'classic_completed').write_text('1')
+            except Exception:
+                pass
         is_art = '##ART##' in clean
         clean = clean.replace('##ART##', '')
         if '##CLEARSCREEN##' in clean:
