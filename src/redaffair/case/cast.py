@@ -115,54 +115,63 @@ RETIRED_AS_KILLER = {
 # roles/relations are defaults.
 CANONICAL = {
     # Legacy (Diner)
-    "marcus":    {"age": 27, "role": "", "relation": "", "bonds": []},
-    "napoleon":  {"age": 32, "role": "", "relation": "", "bonds": []},
-    "cleopatra": {"age": 30, "role": "", "relation": "", "bonds": []},
-    "thatcher":  {"age": 43, "role": "", "relation": "", "bonds": []},
-    "janitor":   {"age": 46, "role": "", "relation": "", "bonds": []},
-    "cook":      {"age": 22, "role": "", "relation": "", "bonds": []},
-    "patron":    {"age": 83, "role": "", "relation": "", "bonds": []},
+    "marcus":    {"age": 27, "role": "", "relation": "", "bonds": [],
+                  "traits": ["apathetic", "melancholy", "working class", "calm"], "curse_voice": ""},
+    "napoleon":  {"age": 32, "role": "", "relation": "", "bonds": [],
+                  "traits": ["pensive", "brooding", "preoccupied", "thoughtful"], "curse_voice": "severe"},
+    "cleopatra": {"age": 30, "role": "", "relation": "", "bonds": [],
+                  "traits": ["confident", "elegant", "insightful", "methodical"], "curse_voice": "mid"},
+    "thatcher":  {"age": 43, "role": "", "relation": "", "bonds": [],
+                  "traits": [], "curse_voice": ""},
+    "janitor":   {"age": 46, "role": "", "relation": "", "bonds": [],
+                  "traits": ["observant", "wary", "optimistic", "compassionate"], "curse_voice": "mild"},
+    "cook":      {"age": 22, "role": "", "relation": "", "bonds": [],
+                  "traits": ["impulsive", "timid", "scatterbrained", "fragile"], "curse_voice": "mild"},
+    "patron":    {"age": 83, "role": "", "relation": "", "bonds": [],
+                  "traits": ["oblivious", "blunt", "rigid", "pragmatic"], "curse_voice": "mild"},
     # Extended
     "valerius":  {"age": 33, "role": "Stranger", "relation": "", "bonds": [
         {"target": "seraphina", "label": "Brother of Seraphina"},
         {"target": "aria", "label": "Aria's boyfriend"},
-    ]},
+    ], "traits": ["witty", "rude", "volatile", "detached"], "curse_voice": "severe"},
     "seraphina": {"age": 30, "role": "Stranger", "relation": "", "bonds": [
         {"target": "valerius", "label": "Sister to Valerius"},
-    ]},
+    ], "traits": ["shrewd", "composed", "domineering", "selfish"], "curse_voice": ""},
     "jax":       {"age": 25, "role": "Friend", "relation": "", "bonds": [
         {"target": "cook", "label": "Adeline's boyfriend"},
-    ]},
+    ], "traits": ["compassionate", "selfless", "idealistic", "naive"], "curse_voice": "mid"},
     "elara":     {"age": 20, "role": "Friend", "relation": "", "bonds": [
         {"target": "cook", "label": "Adeline's roommate"},
-    ]},
-    "silas":     {"age": 36, "role": "Stranger", "relation": "", "bonds": []},
+    ], "traits": ["stoic", "warm", "whimsical", "inventive"], "curse_voice": ""},
+    "silas":     {"age": 36, "role": "Stranger", "relation": "", "bonds": [],
+                  "traits": ["suspicious", "evasive", "tenacious", "worldly"], "curse_voice": "severe"},
     "aria":      {"age": 31, "role": "Friend", "relation": "", "bonds": [
         {"target": "valerius", "label": "Valerius's girlfriend"},
-    ]},
+    ], "traits": ["aloof", "earnest", "inquisitive", "enthusiastic"], "curse_voice": "mild"},
     "magnus":    {"age": 38, "role": "Relative", "relation": "Sibling", "bonds": [
         {"target": "nova", "label": "Nova's older brother"},
         {"target": "victim", "label": "Marsha Stone's brother"},
-    ]},
+    ], "traits": ["conventional", "patient", "composed", "blunt"], "curse_voice": "severe"},
     "lyra":      {"age": 24, "role": "Friend", "relation": "", "bonds": [
         {"target": "orion", "label": "Orion's friend"},
-    ]},
+    ], "traits": ["vindictive", "impulsive", "brooding", "melancholy"], "curse_voice": ""},
     "orion":     {"age": 25, "role": "Friend", "relation": "", "bonds": [
         {"target": "lyra", "label": "Friend of Lyra"},
         {"target": "cassius", "label": "Boyfriend to Cassius"},
-    ]},
+    ], "traits": ["traditional", "stubborn", "flashy", "conventional"], "curse_voice": "mild"},
     "cassius":   {"age": 22, "role": "Friend", "relation": "", "bonds": [
         {"target": "orion", "label": "Orion's boyfriend"},
-    ]},
+    ], "traits": ["witty", "composed", "insightful", "meticulous"], "curse_voice": "mid"},
     "nova":      {"age": 19, "role": "Stranger", "relation": "", "bonds": [
         {"target": "silas", "label": "Unknown acquaintance with Silas"},
-    ]},
+        {"target": "magnus", "label": "Magnus's little sister"},
+    ], "traits": ["aloof", "compassionate", "optimistic", "bubbly"], "curse_voice": "mild"},
     "dr_aris":   {"age": 42, "role": "Stranger", "relation": "", "bonds": [
         {"target": "nova", "label": "Nova's mother"},
-    ]},
+    ], "traits": ["fastidious", "detached", "pensive", "observant"], "curse_voice": "severe"},
     "felix":     {"age": 23, "role": "Friend", "relation": "", "bonds": [
         {"target": "nova", "label": "Nova's boyfriend"},
-    ]},
+    ], "traits": ["detached", "rude", "unfunny", "bold"], "curse_voice": "severe"},
 }
 
 for _k, _meta in CANONICAL.items():
@@ -187,27 +196,43 @@ PROFANE_TRAITS = {
     "jaded", "sly", "direct", "proud", "brutish", "violent",
 }
 
+_CURSE_POOLS = {"severe": set(), "mid": set(), "mild": set()}
+_UNVOICED = set()
+for _ck, _cv in list(LEGACY.items()) + list(EXTENDED.items()):
+    _voice = (_cv.get("curse_voice") or "").strip().lower()
+    if _voice not in _CURSE_POOLS:
+        _UNVOICED.update(_cv.get("curses", []))
+        continue
+    _CURSE_POOLS[_voice].update(_cv.get("curses", []))
+_CURSE_POOLS["mid"].update(_UNVOICED)
+CURSE_POOLS = {k: sorted(v) for k, v in _CURSE_POOLS.items()}
 
-def _curse_pool(band):
-    if band == "profane":
-        pool = sorted({c for entry in list(LEGACY.values()) + list(EXTENDED.values())
-                       for c in entry.get("curses", [])})
-        if pool:
-            return list(pool)
+
+def curses_for_voice(voice):
+    v = (voice or "").strip().lower()
+    if v in CURSE_POOLS and CURSE_POOLS[v]:
+        return list(CURSE_POOLS[v])
     return list(MILD_CURSES)
 
 
-def draw_curses(traits, rng=None, n=5):
+def draw_curses(traits, rng=None, n=5, voice=None):
     rng = rng or random
-    clean = [str(t).strip().lower() for t in (traits or []) if str(t).strip()]
-    if clean:
-        harsh = sum(1 for t in clean if t in PROFANE_TRAITS)
-        band = "profane" if harsh * 2 >= len(clean) else "mild"
-    else:
-        band = "mild"
-    main = _curse_pool(band)
+    band = (voice or "").strip().lower()
+    if band not in CURSE_POOLS:
+        clean = [str(t).strip().lower() for t in (traits or []) if str(t).strip()]
+        if clean:
+            harsh = sum(1 for t in clean if t in PROFANE_TRAITS)
+            band = "severe" if harsh * 2 >= len(clean) else "mild"
+        else:
+            band = "mild"
+    main = curses_for_voice(band)
     picks = []
-    if band == "profane":
+    if band == "severe":
+        picks.extend(rng.sample(main, min(4, len(main))))
+        soft = [m for m in MILD_CURSES if m not in picks]
+        if soft:
+            picks.append(rng.choice(soft))
+    elif band == "mid":
         picks.extend(rng.sample(main, min(4, len(main))))
         soft = [m for m in MILD_CURSES if m not in picks]
         if soft:

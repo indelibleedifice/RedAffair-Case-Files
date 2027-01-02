@@ -27,7 +27,7 @@ def generate_case(seed=0, location_set="orbital_cruiseline", cast_universe="mixe
             suspects[k] = Suspect(
                 name=cast_pool[k]["name"],
                 characteristics=cast_pool[k]["characteristics"],
-                curses=draw_curses(cast_pool[k]["characteristics"], rng),
+                curses=draw_curses(cast_pool[k]["characteristics"], rng, voice=cast_pool[k].get("curse_voice")),
                 guilty=(k == killer_key)
             )
         
